@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 品牌色（中南红）+ Material 3 语义色。所有颜色都走语义 token，深色模式由 values-night 覆盖。 -->
+    <color name="brand">#8C1B23</color>
+    <color name="brand_dark">#6E1219</color>
+    <color name="ok">#1B7F3B</color>
+    <color name="warn">#8A5A00</color>
+    <color name="bad">#B3261E</color>
+    <color name="muted">#6F6F6F</color>
+    <color name="bg_scrim">#1FFFFFFF</color>
+
+    <color name="surface_light">#FFFBF9</color>
+    <color name="surface_container_light">#F6EDEB</color>
+    <color name="surface_dark">#1A1112</color>
+    <color name="surface_container_dark">#251A1B</color>
+
+    <!-- 液态玻璃：半透明表面 + 白色高光描边（深色值在 values-night/colors.xml 覆盖） -->
+    <color name="glass_fill">#1FFFFFFF</color>
+    <color name="glass_hero">#29B3261E</color>
+    <color name="glass_stroke">#26FFFFFF</color>
+    <color name="glass_shadow">#14000000</color>
+    <color name="menu_bg">#DEFFFDFB</color>
+    <color name="dialog_bg">#F7FFFDFB</color>
+    <color name="menu_bg_top">#DEFFFDFB</color>
+    <color name="menu_bg_bottom">#D2F6EDEB</color>
+    <color name="on_surface_light">#2A1E20</color>
+    <color name="on_surface_dark">#F2E6E4</color>
+    <color name="chrome_bg">#F2FFFDFB</color>
+</resources>

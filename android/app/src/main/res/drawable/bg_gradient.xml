@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 背景：静态渐变光斑。不读壁纸、不申请录屏、没有失败路径。
+     浅色是暖白→淡粉→淡蓝的斜向渐变，深色是近黑紫。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:endColor="#FFE2EDF8"
+                android:centerColor="#FFEFE3EC"
+                android:startColor="#FFF8EFE9"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item android:gravity="top|left">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#66FFB0A0"
+                android:endColor="#00FFB3A7"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|right">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#59A7C4FF"
+                android:endColor="#00A7C4FF"
+                android:type="linear" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CSU 打卡</string>
+    <string name="widget_desc">显示今天是否已打卡，一键立即打卡或补认证</string>
+    <string name="sc_run_now">立即打卡</string>
+    <string name="sc_do_login">完成认证</string>
+
+    <!-- 主界面 -->
+    <string name="status_idle">待打卡</string>
+    <string name="status_done">今天已打卡</string>
+    <string name="status_auth">需要重新认证</string>
+    <string name="status_failed">打卡失败</string>
+    <string name="status_off">自动打卡未开启</string>
+
+    <string name="action_run">立即打卡</string>
+    <string name="action_refresh">立即续期</string>
+    <string name="action_login">一键登录</string>
+    <string name="action_dry">演练</string>
+    <string name="action_locate">用当前定位填入</string>
+    <string name="action_copy">复制</string>
+    <string name="action_clear">清空</string>
+    <string name="action_full_log">查看全部</string>
+    <string name="action_diagnose">复制诊断信息</string>
+    <string name="action_boot_done">标记已设置</string>
+
+    <string name="section_account">账号</string>
+    <string name="section_location">打卡位置</string>
+    <string name="section_auto">自动打卡</string>
+    <string name="section_settings">手机设置</string>
+    <string name="section_log">运行日志</string>
+
+    <string name="hint_account">学号与密码只保存在本机，用于网页登录和静默换票</string>
+    <string name="hint_location">坐标系：学校接口用 GCJ-02；手机 GPS 原始值是 WGS-84，点定位会自动转换</string>
+    <string name="hint_auto">开启后会在时间窗内随机时刻执行；时间窗外的解锁补跑已禁用</string>
+    <string name="hint_settings">ColorOS 会限制后台唤醒，下面几项建议全部打开。自启动无法用代码读取，只能手动确认。</string>
+
+    <string name="label_student">学号</string>
+    <string name="label_password">密码</string>
+    <string name="action_show_details">账号与位置设置</string>
+    <string name="action_hide_details">收起账号与位置</string>
+    <string name="cd_show_details">展开账号与位置设置</string>
+    <string name="cd_hide_details">收起账号与位置设置</string>
+    <string name="state_expanded">已展开</string>
+    <string name="state_collapsed">已收起</string>
+    <string name="password_saved_hint">密码已保存，留空不修改</string>
+    <string name="label_lng">经度</string>
+    <string name="label_lat">纬度</string>
+    <string name="label_coord">坐标系</string>
+    <string name="label_drift_radius">定位漂移半径（米）</string>
+    <string name="help_drift_radius">每次打卡在基准点周围随机偏移，模拟卫星定位漂移；0 表示不漂移</string>
+    <string name="label_dklb">打卡类别</string>
+    <string name="label_dkdz">打卡地点</string>
+    <string name="label_win_start">开始</string>
+    <string name="label_win_end">结束</string>
+    <string name="label_next">下次执行</string>
+    <string name="label_session">会话</string>
+    <string name="label_cred">续期凭据</string>
+    <string name="help_dklb">一般不用改：默认「校内住宿打卡」。只有学校另外给你安排了类别时才需要选「其他」。</string>
+    <string name="help_dkdz">一般不用改：默认「自动」由 App 用坐标生成地址；也可选一个固定名称。</string>
+    <string name="action_about">诊断与关于</string>
+    <string name="about_title">诊断与关于</string>
+    <string name="about_copy">复制</string>
+    <string name="about_share">分享</string>
+    <string name="about_refresh">刷新</string>
+    <string name="about_hint">这一页把排查问题需要的信息集中在一起：版本、系统、权限、闹钟排期、会话与最近日志。遇到问题请整页复制发给开发者。</string>
+    <string name="section_appearance">外观</string>
+    <string name="theme_follow">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="action_clear_bg">恢复渐变背景</string>
+    <string name="action_pick_bg_local">选一张图片当背景</string>
+</resources>

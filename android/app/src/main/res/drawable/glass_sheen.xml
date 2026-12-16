@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 玻璃卡片顶部的高光：iOS 液态玻璃最关键的一层"反光" -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="24dp" />
+    <gradient
+        android:angle="270"
+        android:centerColor="#1AFFFFFF"
+        android:endColor="#00FFFFFF"
+        android:startColor="#73FFFFFF"
+        android:type="linear" />
+</shape>

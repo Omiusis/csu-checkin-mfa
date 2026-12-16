@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.application' version '8.5.2'
+}
+
+android {
+    namespace 'campus.air'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'campus.air'
+        minSdk 26
+        targetSdk 34
+        versionCode 37
+        versionName '1.16.0-preview1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+}
+
+dependencies {
+    testImplementation 'com.google.errorprone:error_prone_annotations:2.18.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.12.2'
+}
+
+tasks.withType(Test).configureEach {
+    systemProperty 'robolectric.offline', 'true'
+    systemProperty 'robolectric.dependency.dir', file('../../../_work/android/robolectric').canonicalPath
+    systemProperty 'robolectric.graphicsMode', 'NATIVE'
+    maxHeapSize = '2g'
+}

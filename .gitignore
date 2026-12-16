@@ -1,0 +1,30 @@
+# 本地构建产物
+dist/
+build/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+**/.gradle/
+**/build/
+**/__pycache__/
+*.pyc
+*.iml
+
+# 本地临时文件、日志与网页快照
+tmp/
+.checkin-device.json
+docs/*.html
+docs/*_files/
+
+# 签名与密钥（不要提交）
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+
+# 系统文件
+.DS_Store
+Thumbs.db

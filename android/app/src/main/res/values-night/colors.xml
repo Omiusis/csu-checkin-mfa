@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色模式下的玻璃：透明度更低、描边更淡，避免发灰 -->
+    <color name="glass_fill">#33000000</color>
+    <color name="glass_hero">#33B3261E</color>
+    <color name="glass_stroke">#26FFFFFF</color>
+    <color name="glass_shadow">#33000000</color>
+    <color name="menu_bg">#DE1A1112</color>
+    <color name="dialog_bg">#F71A1112</color>
+    <color name="menu_bg_top">#DE1A1112</color>
+    <color name="menu_bg_bottom">#D2251A1B</color>
+    <color name="chrome_bg">#F21A1112</color>
+    <!-- 深色：语义色改成浅色版，否则红/绿在深底上读不清 -->
+    <color name="ok">#FF9BE8B0</color>
+    <color name="warn">#FFFFD48A</color>
+    <color name="bad">#FFFFB4AB</color>
+    <color name="muted">#FFC9C3C4</color>
+    <!-- 背景图上压一层暗纱：卡片里的白字才站得住 -->
+    <color name="bg_scrim">#57000000</color>
+</resources>

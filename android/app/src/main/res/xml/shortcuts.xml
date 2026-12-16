@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_stat"
+        android:shortcutId="run_now"
+        android:shortcutShortLabel="@string/sc_run_now">
+        <intent
+            android:action="cn.edu.csu.checkin.shortcut.RUN"
+            android:targetClass="cn.edu.csu.checkin.MainActivity"
+            android:targetPackage="cn.edu.csu.checkin" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_stat"
+        android:shortcutId="do_login"
+        android:shortcutShortLabel="@string/sc_do_login">
+        <intent
+            android:action="cn.edu.csu.checkin.shortcut.LOGIN"
+            android:targetClass="cn.edu.csu.checkin.MainActivity"
+            android:targetPackage="cn.edu.csu.checkin" />
+    </shortcut>
+</shortcuts>

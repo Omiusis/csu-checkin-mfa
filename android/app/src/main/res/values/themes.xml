@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFDAD6</item>
+        <item name="colorOnPrimaryContainer">#410002</item>
+        <item name="colorSecondary">#775652</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#FFDAD6</item>
+        <item name="colorOnSecondaryContainer">#2C1512</item>
+        <item name="android:colorBackground">@color/surface_light</item>
+        <item name="colorSurface">@color/surface_light</item>
+        <item name="colorSurfaceVariant">@color/surface_container_light</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Csu.Popup.Overflow</item>
+        <item name="popupMenuStyle">@style/Widget.Csu.Popup</item>
+        <item name="android:statusBarColor">@color/brand_dark</item>
+        <item name="android:navigationBarColor">@color/surface_light</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Csu.Dialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Csu.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:background">@drawable/dialog_glass_bg</item>
+    </style>
+
+    <!-- 数字/日志用等宽字体 -->
+    <style name="TextAppearance.Csu.Mono" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="Widget.Csu.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+        <!-- 必须透明：玻璃由 GlassCardView 自己画，XML 再填一层会把光学层盖成"灰塑料" -->
+        <item name="cardBackgroundColor">@android:color/transparent</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+    </style>
+
+    <!-- 弹出菜单/对话框：半透明圆角，盖住 Material 默认的纯白/纯黑面板 -->
+    <style name="ThemeOverlay.Csu.Popup" parent="ThemeOverlay.Material3">
+        <item name="popupMenuBackground">@drawable/menu_glass_bg</item>
+    </style>
+    <style name="Widget.Csu.Popup.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/menu_glass_bg</item>
+        <item name="android:overlapAnchor">true</item>
+    </style>
+
+    <style name="Widget.Csu.Popup" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/menu_glass_bg</item>
+    </style>
+    <!-- 录屏授权用的透明垫片 Activity：只弹系统对话框，不显示界面 -->
+    <style name="Theme.Csu.Transparent" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+    <style name="TextAppearance.Csu.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">21sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.03</item>
+    </style>
+
+    <style name="TextAppearance.Csu.Subtitle" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.14</item>
+    </style>
+</resources>
