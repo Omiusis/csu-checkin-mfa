@@ -37,7 +37,7 @@ jobs:
         with:
           gradle-version: "8.7"
           # GitHub 的 Actions cache 服务持续返回 400/503 时只产生噪音，依赖解析照常进行。
-          cache: false
+          cache-disabled: true
 
       - name: Run unit tests
         run: gradle -p android testDebugUnitTest --no-daemon --stacktrace

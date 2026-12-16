@@ -29,7 +29,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
-          cache: false
+          cache-disabled: true
 
       - name: 编译 debug APK
         run: gradle -p android assembleDebug --no-daemon --stacktrace

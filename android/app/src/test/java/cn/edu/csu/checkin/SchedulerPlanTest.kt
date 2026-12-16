@@ -10,14 +10,14 @@ import java.util.Calendar
 class SchedulerPlanTest {
 
     private fun dayAt(y: Int, m: Int, d: Int): Long {
-        val c = Calendar.getInstance()
+        val c = SchoolTime.cal()
         c.set(y, m - 1, d, 12, 0, 0)
         c.set(Calendar.MILLISECOND, 0)
         return c.timeInMillis
     }
 
     private fun minuteOfDay(millis: Long): Int {
-        val c = Calendar.getInstance()
+        val c = SchoolTime.cal()
         c.timeInMillis = millis
         return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
     }
@@ -31,7 +31,7 @@ class SchedulerPlanTest {
             val m = minuteOfDay(at)
             assertTrue("$m 不在 [$start, $end]", m in start..end)
             // 秒和毫秒必须归零，否则闹钟时间看起来会奇怪
-            val c = Calendar.getInstance()
+            val c = SchoolTime.cal()
             c.timeInMillis = at
             assertEquals(0, c.get(Calendar.SECOND))
             assertEquals(0, c.get(Calendar.MILLISECOND))
