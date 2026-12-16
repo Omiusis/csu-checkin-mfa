@@ -40,6 +40,11 @@ jobs:
       - name: Run unit tests
         run: gradle -p android testDebugUnitTest --no-daemon --stacktrace
 
+      - name: Show failed tests
+        if: failure()
+        run: |
+          find android/app/build/test-results/testDebugUnitTest -name '*.xml' -print -exec grep -H -E '<failure|<error' {} \; || true
+
       - name: Build release APK
         run: gradle -p android assembleRelease --no-daemon --stacktrace
 
@@ -48,7 +53,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: csu-checkin-test-reports
-          path: android/app/build/reports/tests/testDebugUnitTest
+          path: |
+            android/app/build/reports/tests/testDebugUnitTest
+            android/app/build/test-results/testDebugUnitTest
           if-no-files-found: ignore
 
       - name: Upload APK
