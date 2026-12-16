@@ -23,6 +23,10 @@ jobs:
           java-version: "17"
 
       - uses: android-actions/setup-android@v3
+        with:
+          # 2026-09 起 Android SDK 仓库已移除旧 tools 包；
+          # setup-android 默认会安装 tools，必须显式只装 platform-tools。
+          packages: platform-tools
 
       - name: Ensure Android SDK 34
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
