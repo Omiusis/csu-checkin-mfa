@@ -49,11 +49,9 @@ class AlarmReceiver : BroadcastReceiver() {
                 if (!store.autoEnabled) return
                 // 注意：lastRunDay 在"失败"时也会被写，判断是否真的打过要用 lastOkToday
                 val done = store.lastOkToday
-                Store(ctx).log("闹钟：时间窗结束复查（今天${if (done) "已打卡" else "还没打卡"}）")
-                if (!done) {
-                    val last = store.lastResult.ifBlank { "从未成功执行" }
-                    Notify.showAlert(ctx, "今天还没打卡", "上次结果：$last\n点开 App 可以手动补一次。")
-                }
+                store.log("闹钟：时间窗结束复查（本机${if (done) "有" else "无"}今日成功记录）")
+                Review.check(ctx, store)
+                CsuWidget.updateAll(ctx)
                 Scheduler.scheduleNext(ctx, store)
             }
 

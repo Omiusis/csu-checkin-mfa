@@ -255,6 +255,7 @@ class MainActivity : AppCompatActivity() {
                 Scheduler.disable(this)
                 log("已关闭自动打卡")
             }
+            ReviewWorker.sync(this, store.autoEnabled)
             renderStatus()
             CsuWidget.updateAll(this)
         }
@@ -290,7 +291,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(i: Intent) {
         when {
             i.getBooleanExtra(EXTRA_OPEN_LOGIN, false) -> startWebLogin()
-            i.action == ACTION_SHORTCUT_RUN -> runCheckin(dryRun = false)
+            i.action == ACTION_SHORTCUT_RUN -> runCheckin(dryRun = false, source = "快捷方式")
             i.action == ACTION_SHORTCUT_LOGIN -> startWebLogin()
         }
         i.action = null
@@ -306,9 +307,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        PowerTrace.sample(this, "返回前台")
         runCatching { GlassMotion.start(this, store.glassTilt) }
         applyBg()
         // 打开 App 时重新布防：清过后台、覆盖安装、改过时间窗后，闹钟都能立刻回到正轨
+        ReviewWorker.sync(this, store.autoEnabled)
         // 先体检（用上一次的排期判断“到点却没跑”），再重排——顺序反了就看不出漏跑
         val alarmProblem = runCatching { Scheduler.audit(this, store) }.getOrNull()
         runCatching { if (store.autoEnabled) Scheduler.scheduleNext(this, store) }
@@ -784,15 +787,17 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 大标题：一眼看清今天状态
+        val review = Review.current(store)
+        Review.check(this, store)
         val (title, sub) = when {
+            store.lastOkToday -> (if (store.conflictToday) "今日已有成功记录" else getString(R.string.status_done)) to store.successSummary()
+            review == Review.State.DUE -> "今日待核对" to Review.MESSAGE
+            review == Review.State.CLOSED -> "已过记录中的截止时间" to Review.MESSAGE
             store.token.isBlank() ->
                 getString(R.string.status_off) to "请在「账号与位置设置」中登录。"
 
             store.lastKind == CheckinFlow.Kind.NEED_AUTH.name ->
                 getString(R.string.status_auth) to "会话过期且无法静默续期。点「一键登录」补一次网页认证即可。"
-
-            store.lastOkToday -> getString(R.string.status_done) to
-                    "上次：${fmt.format(Date(store.lastRunAt))} · ${store.lastResult}"
 
             store.failStreak >= 2 -> getString(R.string.status_failed) to
                     "连续失败 ${store.failStreak} 次，已暂停自动重试。${store.lastResult}"
@@ -808,8 +813,10 @@ class MainActivity : AppCompatActivity() {
 
         // 标题左侧的状态点：一眼看出是正常/待办/需要处理
         val accent = when {
-            store.token.isBlank() -> color(R.color.bad)
+            store.conflictToday -> color(R.color.warn)
             store.lastOkToday -> color(R.color.ok)
+            review != Review.State.NONE -> color(R.color.warn)
+            store.token.isBlank() -> color(R.color.bad)
             store.failStreak >= 2 -> color(R.color.bad)
             store.lastKind == CheckinFlow.Kind.NEED_AUTH.name -> color(R.color.warn)
             else -> if (GlassTone.isNight(this)) 0xFF97CCFF.toInt() else 0xFF205FAD.toInt()
@@ -835,8 +842,10 @@ class MainActivity : AppCompatActivity() {
         renderDklbApplied()
         if (store.autoEnabled) {
             val health = Scheduler.healthText(this, store)
-            b.tvSchedule.append("\n$health")
-            b.tvSchedule.setTextColor(color(if (health.contains("缺失")) R.color.bad else R.color.muted))
+            val blocked = Notify.blocked(this)
+            b.tvSchedule.append("\n$health\n${Review.bootStatus(this)}")
+            if (blocked != null) b.tvSchedule.append("\n$blocked，请检查通知设置")
+            b.tvSchedule.setTextColor(color(if (blocked != null || health.contains("缺失")) R.color.bad else R.color.muted))
         }
 
         renderPerms()
@@ -1441,7 +1450,7 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- 打卡 ----------
 
-    private fun runCheckin(dryRun: Boolean) {
+    private fun runCheckin(dryRun: Boolean, source: String = "首页按钮") {
         if (!saveForm()) return
         // 手动打卡不需要"自启动"确认：那个只在开启自动打卡时才影响可靠性
         if (!dryRun && !gateOrExplain(requireAlarm = true, what = "打卡", requireBoot = false)) return
@@ -1452,12 +1461,16 @@ class MainActivity : AppCompatActivity() {
         log(if (dryRun) "开始演练 ..." else "开始打卡 ...")
         work {
             try {
-                val r = CheckinFlow.run(this, dryRun) { line -> log(line) }
+                val trace = "$source/${java.util.UUID.randomUUID().toString().take(8)}"
+                PowerTrace.sample(this, trace)
+                val r = CheckinFlow.run(this, dryRun) { line -> log("[$trace] $line") }
                 log("${if (r.ok) "[成功]" else "[失败]"} ${r.title}：${r.detail}")
-                if (!dryRun) CheckinWorker.finish(this, store, r)
+                if (!dryRun) CheckinWorker.finish(this, store, r, trace)
                 ui.post {
                     renderStatus()
-                    if (r.ok) {
+                    if (!dryRun && !r.ok && store.lastOkToday) {
+                        snack(store.successSummary())
+                    } else if (r.ok) {
                         snack("${r.title}：${r.detail}")
                     } else {
                         snack("${r.title}（${r.code}）")
@@ -1515,7 +1528,7 @@ class MainActivity : AppCompatActivity() {
         if (now < start || now > end) return
         if (store.failStreak >= 2) return
         log("窗口内且今天还没打卡：自动补一次")
-        runCheckin(dryRun = false)
+        runCheckin(dryRun = false, source = "前台补查")
     }
 
     // ---------- 接收器 / 权限 ----------

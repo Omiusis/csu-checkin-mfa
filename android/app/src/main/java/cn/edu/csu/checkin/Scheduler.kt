@@ -469,7 +469,7 @@ object Scheduler {
         if (!store.autoEnabled) return "自动打卡未开启"
         val missing = missingAlarms(ctx)
         return if (missing.isEmpty()) {
-            "闹钟：6 个全部就位（打卡×3 / 续期 / 复查 / 晨检）"
+            "检测到 6 个闹钟标识，实际触发待确认"
         } else {
             "闹钟：缺失 ${missing.size} 个（${missing.joinToString("/")}）"
         }
@@ -479,8 +479,7 @@ object Scheduler {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = alarmPi(ctx, reqCode, action) ?: return
         try {
-            // setAlarmClock 是系统里最高优先级的定时方式：不受 Doze 限制、不需要精确闹钟权限，
-            // ColorOS 这类省电策略对它的压制也最轻（代价是状态栏会显示闹钟图标）。
+            // setAlarmClock 也受精确闹钟权限限制，不能通过 PendingIntent 判断实际送达。
             am.setAlarmClock(AlarmManager.AlarmClockInfo(at, showPi(ctx)), pi)
         } catch (e: Exception) {
             try {

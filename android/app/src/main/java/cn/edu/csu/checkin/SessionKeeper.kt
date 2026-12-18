@@ -43,7 +43,6 @@ object SessionKeeper {
         store.lastRefreshAt = System.currentTimeMillis()
         return try {
             val s = CheckinFlow.login(store, ua, log, allowPassword = force)
-            store.lastResult = "会话已续期" + if (s.name.isNotBlank()) "（${s.name}）" else ""
             store.lastRefreshOk = true
             store.lastRefreshMsg = "成功"
             store.failStreak = 0

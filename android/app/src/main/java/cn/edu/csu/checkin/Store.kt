@@ -290,8 +290,32 @@ class Store(ctx: Context) {
         get() = okOn(dayKey())
 
     /** 指定日期（yyyy-MM-dd）当天是否真的打卡成功过。 */
-    fun okOn(day: String): Boolean =
-        day.isNotBlank() && lastRunDay == day && (lastKind == "OK" || lastKind == "ALREADY")
+    fun okOn(day: String): Boolean = day.isNotBlank() && (sp.contains("success.$day") ||
+        (lastRunDay == day && (lastKind == "OK" || lastKind == "ALREADY")))
+
+    val conflictToday: Boolean get() = lastRunDay == dayKey() && lastOkToday &&
+        lastKind != "OK" && lastKind != "ALREADY"
+
+    fun successSummary(): String {
+        val at = sp.getLong("success.${dayKey()}", lastRunAt)
+        return "${SchoolTime.hhmm(at)} 有成功记录" + if (conflictToday) "，后续请求异常，请核对学校页面" else "（北京时间）"
+    }
+
+    /** 按北京时间保留七天的首次成功时间，兼容升级前的最后一次成功。 */
+    fun recordOutcome(r: CheckinFlow.Result, now: Long) = synchronized(Store::class.java) {
+        val day = dayKey(now)
+        val oldest = dayKey(now - 6 * 86400000L)
+        val edit = sp.edit()
+        val previous = lastRunDay
+        if (previous in oldest..day && !sp.contains("success.$previous") && okOn(previous)) {
+            edit.putLong("success.$previous", lastRunAt)
+        }
+        if (r.ok && !okOn(day)) edit.putLong("success.$day", now)
+        sp.all.keys.filter { it.startsWith("success.") && it < "success.$oldest" }.forEach { edit.remove(it) }
+        val label = if (r.code.isBlank()) r.title else "${r.title}（${r.code}）"
+        edit.putLong(K_LAST_AT, now).putString(K_LAST, "$label：${r.detail}")
+            .putString(K_LAST_KIND, r.kind.name).putString(K_LAST_DAY, day).apply()
+    }
 
     /** 旧版本 WorkManager 的 unique work 是否已迁移清理。 */
     var migrated: Boolean

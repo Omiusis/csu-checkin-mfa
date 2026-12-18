@@ -57,8 +57,9 @@ class CheckinWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
             Log.w(TAG, "前台服务申请失败，继续后台执行：${e.message}")
         }
 
+        PowerTrace.sample(app, "Worker/$id/$runAttemptCount")
         val r = CheckinFlow.run(app) { line -> Log.i(TAG, line) }
-        finish(app, store, r)
+        finish(app, store, r, "Worker/$id/$runAttemptCount")
 
         when {
             r.ok -> ListenableWorker.Result.success()
@@ -92,14 +93,11 @@ class CheckinWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         private const val MAX_ATTEMPTS = 3
 
         /** 结果落库 + 通知 + 卡片 + 排下一次。 */
-        fun finish(app: Context, store: Store, r: CheckinFlow.Result) {
-            store.lastRunAt = System.currentTimeMillis()
-            store.lastResult = if (r.code.isBlank()) "${r.title}：${r.detail}" else "${r.title}（${r.code}）：${r.detail}"
-            store.lastKind = r.kind.name
-            store.lastRunDay = dayKey()
-            store.log(Err.tag(r.code, "打卡：${r.title}｜${r.detail}"))
+        @Synchronized fun finish(app: Context, store: Store, r: CheckinFlow.Result, source: String) {
+            store.recordOutcome(r, System.currentTimeMillis())
+            store.log(Err.tag(r.code, "[$source] 打卡：${r.title}｜${r.detail}"))
 
-            if (r.ok) {
+            if (store.lastOkToday) {
                 store.failStreak = 0
             } else if (r.kind != CheckinFlow.Kind.NOT_WINDOW &&
                 r.kind != CheckinFlow.Kind.NO_CRED &&
@@ -108,7 +106,7 @@ class CheckinWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
                 store.failStreak += 1
             }
 
-            Notify.show(app, r)
+            Notify.show(app, r, store)
             CsuWidget.updateAll(app)
             Scheduler.scheduleNext(app, store)
             // 这次是"还没到学校时段"：别就此收工，排一个开窗后的重试（所有入口共用这里）
@@ -116,13 +114,6 @@ class CheckinWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
                 Scheduler.enqueueNotWindowRetry(app, store)
             }
 
-            if (store.failStreak >= 2 && !r.ok) {
-                Notify.showAlert(
-                    app, "自动打卡已暂停重试",
-                    "连续 ${store.failStreak} 次失败：${r.detail}\n" +
-                            "错误码 ${r.code}${if (r.hint.isNotBlank()) "；建议：${r.hint}" else ""}"
-                )
-            }
         }
     }
 }

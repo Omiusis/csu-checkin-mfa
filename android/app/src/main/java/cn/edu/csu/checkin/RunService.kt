@@ -45,8 +45,9 @@ class RunService : Service() {
                         store.log("服务：当前不在打卡时段，跳过（不请求学校接口）")
                         Scheduler.enqueueNotWindowRetry(this, store)
                     } else {
+                        PowerTrace.sample(this, "前台服务/$startId")
                         val r = CheckinFlow.run(this) { line -> Log.i(TAG, line) }
-                        CheckinWorker.finish(this, store, r)
+                        CheckinWorker.finish(this, store, r, "前台服务/$startId")
                         if (r.kind == CheckinFlow.Kind.NOT_WINDOW) {
                             Scheduler.enqueueNotWindowRetry(this, store)
                         }

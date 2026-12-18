@@ -28,12 +28,15 @@ object CsuWidget {
 
     fun state(ctx: Context): State {
         val s = Store(ctx)
+        val review = Review.current(s)
         return when {
+            review != Review.State.NONE -> State("今日待核对",
+                if (review == Review.State.CLOSED) "已过参考截止时间，请核对" else "本机无成功记录，请核对学校页面",
+                "查看", Mode.OPEN, android.graphics.Color.parseColor("#FFB080"))
+            s.conflictToday -> State("今日已有成功记录", s.successSummary(), "查看", Mode.OPEN, android.graphics.Color.parseColor("#FFB080"))
+            s.lastOkToday -> State("今日已打卡", s.successSummary(), "查看", Mode.OPEN, android.graphics.Color.parseColor("#7FE3A0"))
             !s.autoEnabled ->
                 State("未开启", "自动打卡未开启 · 点这里去开启", "去开启", Mode.OPEN, android.graphics.Color.parseColor("#FFD166"))
-
-            s.lastOkToday ->
-                State(if (s.lastKind == "ALREADY") "今日已打卡" else "已打卡", lastLine(s), "再打一次", Mode.RUN, android.graphics.Color.parseColor("#7FE3A0"))
 
             s.lastKind == CheckinFlow.Kind.NEED_AUTH.name ->
                 State("需要认证", "点这里完成一次短信验证", "去认证", Mode.LOGIN, android.graphics.Color.parseColor("#FFD166"))

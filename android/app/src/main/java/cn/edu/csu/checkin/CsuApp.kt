@@ -13,6 +13,7 @@ class CsuApp : Application() {
     override fun onCreate() {
         super.onCreate()
         installCrashLog()
+        PowerTrace.install(this)
         runCatching { AppCompatDelegate.setDefaultNightMode(ThemeMode.toDelegate(Store(this).themeMode)) }
         Thread {
         }.apply { isDaemon = true }.start()
