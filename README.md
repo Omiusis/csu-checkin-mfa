@@ -1,5 +1,19 @@
 # csu-checkin-mfa
 
+> 解决 `Omiusis/csu-checkin` 在 GitHub Actions 上被**中南大学统一身份认证二次认证（短信验证码）**拦截的问题。当前主推 **Android 客户端（`cn.edu.csu.checkin`）**：首次在 WebView 完成一次认证并勾选「信任此设备」，后续自动续期、定时打卡并适配 OPPO / ColorOS 后台保活与桌面小组件。
+
+- **最新版本**：`v1.15.7`（`versionCode 42`，通用 APK，不区分 CPU 架构，Android 8.0+ / `targetSdk 34`）
+- **下载安装**：前往 GitHub Releases 下载 `csu-checkin-v1.15.7-release.apk`（SHA-256：`c42e4147465160ffb455a6ec181fab7a61a23f1dbcfda9a02e4ed416bd96c08d`）；与 `v1.15.6` 同签名，支持直接覆盖升级。
+- **发布说明**：[`GITHUB_RELEASE_v1.15.7.md`](GITHUB_RELEASE_v1.15.7.md)｜**构建与发版**：[`docs/07-GitHub发布说明.md`](docs/07-GitHub发布说明.md)
+
+## v1.15.7：状态一致性、跨日通知与电源/开机诊断
+
+- **成功记录与最近结果分离**：`Store.kt` 独立按日保存首次成功时间（保留 7 天，兼容旧记录），同日后续请求异常（如 `E-API-01`）不再抹掉成功状态；`SessionKeeper.kt` 不再覆写打卡结果说明。
+- **统一状态与冲突提示**：首页、桌面小组件与通知栏口径统一；成功后遇到异常时提示「今日已有成功记录，请核对」，再次确认已打卡则恢复成功态。
+- **通知合并与跨日提醒**：结果通知合并到固定 `OUTCOME_ID = 93`；收窄 `setOnlyAlertOnce` 静音条件，确保成功后首次冲突、跨日（北京时间）首条异常及清除通知后的再次故障可重新提醒。
+- **开机核对与电源诊断**：新增 `Review.kt` / `ReviewWorker.kt`（15 分钟本地周期核对重启广播与待核对状态）和 `PowerTrace.kt`（记录省电、空闲、精确闹钟状态及执行来源）。
+- **验证与产物**：**63 / 63** 项离线单测通过（新增 `OutcomeTest` 6 项含三时区、`ReviewTest` 4 项），Release APK v2 验签通过，无新增权限；`dist/csu-checkin-v1.15.7-release.apk`（`2,096,122` bytes，SHA-256 `c42e4147465160ffb455a6ec181fab7a61a23f1dbcfda9a02e4ed416bd96c08d`）。真机 ColorOS 覆盖安装、重启恢复与超级省电模式表现待实测。
+
 ## v1.15.6：非打卡时间不再触发 E-BLOCK-02 和错误重试
 
 - **问题**：自动兜底任务（WorkManager 周期任务 / 闹钟回退 / 解锁补跑）不判断本地时间窗，11:39 直接调用学校接口，触发 `E-BLOCK-02`，随后被 `enqueueNotWindowRetry` 排到 501 分钟后。
@@ -291,7 +305,7 @@ python tools/dump_device.py --browser edge     # 浏览器里过一次短信（�
 # 然后把 patch/auth.py 覆盖进 csu-checkin 仓库，按 docs/02 在本机跑 --dry-run
 ```
 
-**装 App（推荐）：** 从 GitHub Releases 下载最新版本（当前 `v1.15.6`），或本地构建后安装 `android/app/build/outputs/apk/release/app-release.apk`；首次认证见 `docs/03`。
+**装 App（推荐）：** 从 GitHub Releases 下载最新版本（当前 `v1.15.7`），或本地构建后安装 `android/app/build/outputs/apk/release/app-release.apk`；首次认证见 `docs/03`。
 
 **自己构建：**
 
@@ -309,7 +323,8 @@ gradle -p android assembleRelease        # release 包（debug 证书签名，�
 
 ## 输出
 
-- `dist/csu-checkin-v1.2.1-release.apk`（推荐安装：卡片 + ColorOS 适配 + 精确调度 + 双键 DES + 会话自动续期 + HttpOnly cookie 捕获）
+- `dist/csu-checkin-v1.15.7-release.apk`（当前最新：通用 APK，`cn.edu.csu.checkin` / `versionCode 42`，同签名可覆盖升级）
+- `dist/csu-checkin-v1.15.6-release.apk`（上一版，保留对照）
 - `dist/csu-checkin-v1.1.1-debug.apk` / `v1.1.1-release.apk`（历史版本，保留对照）
 - `dist/csu-checkin-v1.0.0-debug.apk`（首版，仅 WorkManager 每日一次，留作对照）
 - `android/app/build/outputs/apk/*/app-*.apk`（构建原始产物）
@@ -320,11 +335,11 @@ gradle -p android assembleRelease        # release 包（debug 证书签名，�
 - [x] 协议与二次认证机制确认（含 10 年有效的指纹 cookie 实测、reAuth 协议全表）
 - [x] Python 补丁（三分类失败提示，本机假账号路径已验证）
 - [x] 安卓 App 源码 + CI 构建配置
-- [x] **APK 构建通过**：v1.0.0 → v1.1.0（卡片 + 精确闹钟 + 前台服务 + 解锁补跑）→ v1.1.1（真机反馈修复）→ v1.1.2（DES 双键）→ v1.2.0（会话自动续期 + 保活）→ v1.2.1（HttpOnly CASTGC 捕获）→ v1.3.0（闹钟直连前台服务 + 三闹钟 + 持久日志）→ v1.3.1（SCHEDULE_EXACT_ALARM + 打开 App 时自动补打）→ v1.3.2（复审修 10 处：密码登录闸门、复查判断、并发与重入）
-- [x] **20 个 JVM 单测通过**（`CryptoTest` 5 / `GeoTest` 5 / `CookieJarTest` 5 / `SchedulerPlanTest` 5）
+- [x] **APK 构建通过**：`v1.0.0` → … → `v1.15.6` → `v1.15.7`（`versionCode 42`，APK v2 验签通过，无原生库通用包）
+- [x] **63 项 JVM / Robolectric 单测通过**（含 `OutcomeTest` 6 / `ReviewTest` 4 / `SchedulerPlanTest` 7 / `GlassMathTest` 11 等）
 - [x] ColorOS 适配文档与装机验收清单（`docs/05`）
 - [ ] **待真人账号验证**：指纹重放能否跳过短信（H1/H2，见 `docs/01` §4）
-- [ ] 待真机验证：ColorOS 后台存活与每日触发、桌面卡片实际观感
+- [ ] 待真机验证：OPPO Find X8s+（ColorOS）覆盖安装、重启广播与闹钟恢复、超级省电模式表现、通知实际响铃与去重
 
 
 ## v1.2.1：HttpOnly cookie 捕获（真机"CASTGC 拿不到"修复）

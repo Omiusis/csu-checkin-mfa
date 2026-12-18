@@ -23,7 +23,7 @@
 cd E:/HarnessWorkspace/projects/csu-checkin-mfa
 git init -b main
 git add .
-git commit -m "Release v1.15.6"
+git commit -m "Release v1.15.7"
 git remote add origin https://github.com/<你的 GitHub 用户名>/csu-checkin-mfa.git
 git push -u origin main
 ```
@@ -33,24 +33,24 @@ git push -u origin main
 ## 4. 创建 Release
 
 1. 打开仓库的 **Releases → New release**。
-2. Tag 选择或新建 `v1.15.6`，Target 选 `main`。
-3. 标题填：`CSU 打卡 v1.15.6`。
-4. 描述复制 `GITHUB_RELEASE_v1.15.6.md` 的内容。
-5. 上传附件：`dist/csu-checkin-v1.15.6-release.apk`。
+2. Tag 选择或新建 `v1.15.7`，Target 选 `main`。
+3. 标题填：`CSU 打卡 v1.15.7`。
+4. 描述复制 `GITHUB_RELEASE_v1.15.7.md` 的内容。
+5. 上传附件：`dist/csu-checkin-v1.15.7-release.apk`。
 6. 勾选 **Set as latest release**，点击 **Publish release**。
 
 也可以使用 GitHub CLI：
 
 ```bash
-gh release create v1.15.6 dist/csu-checkin-v1.15.6-release.apk \
-  --title "CSU 打卡 v1.15.6" \
-  --notes-file GITHUB_RELEASE_v1.15.6.md
+gh release create v1.15.7 dist/csu-checkin-v1.15.7-release.apk \
+  --title "CSU 打卡 v1.15.7" \
+  --notes-file GITHUB_RELEASE_v1.15.7.md
 ```
 
 ## 5. 发布后检查
 
 - 打开 Release 页面，确认 APK 可下载，SHA-256 为：
-  `1b189226f9f6d58d79fd4b9da6bd43b0c641170ce545203f3239268dd49f3130`
+  `c42e4147465160ffb455a6ec181fab7a61a23f1dbcfda9a02e4ed416bd96c08d`
 - 打开仓库的 **Actions**，确认 `Build Android APK` 工作流通过（推送源码后自动触发）。
 - 在手机上下载 APK 覆盖安装，确认设置、登录和桌面卡片入口正常。
 
